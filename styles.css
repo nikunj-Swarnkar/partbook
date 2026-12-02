@@ -502,3 +502,23 @@ tbody td.r {
         grid-column: 1 /-1 ;
     }
 } 
+
+.row-del {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--ink);
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.row-del:hover {
+    color: var(--paper);
+    background: var(--rust);
+    border-color: var(--rust);
+}

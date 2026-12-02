@@ -168,7 +168,19 @@ form.addEventListener("submit", function (event) {
 
 });
 
+const partsBody = document.getElementById("parts-body");
 
+partsBody.addEventListener("click",function (event){
+    const button = event.target.closest(".row-del");
+    if (!button || !currentProject) return;
+    
+    const index = Number(button.dataset.index);
+    currentProject.parts.splice(index, 1);
+
+    saveProjects();
+    renderParts(currentProject);
+    renderProjects();
+});
 
 
 
@@ -181,16 +193,17 @@ function saveProjects() {
 function renderParts(project) {
     const body= document.getElementById("parts-body");
     if (project.parts.length === 0) {
-        body.innerHTML = '<tr><td colspan="5" class="empty">No parts yet.</td></tr>';
+        body.innerHTML = '<tr><td colspan="6" class="empty">No parts yet.</td></tr>';
     }  else {
-        body.innerHTML = project.parts.map(function (part) {
+        body.innerHTML = project.parts.map(function (part , index) {
             return `
                 <tr>
                     <td>${part.name}</td>
-                    <td>${part.link || "—"}</td>
+                    <td>${part.link || "&mdash;"}</td>
                     <td class="r">${money(part.cost, project.currency)}</td>
                     <td class="r">${part.qty}</td>
                     <td class="r">${money(part.cost * part.qty, project.currency)}</td>
+                    <td class="r"><button class="row-del" type="button" data-index="${index}" title="Delete part">&times;</button></td>
                 </tr>
             `;
         }).join("");
