@@ -202,12 +202,52 @@ document.getElementById("cancel-edit").addEventListener("click", function() {
     resetPartForm();
     document.getElementById("part-name").focus();
 });
-
+document.getElementById("export-csv").addEventListener("click", exportCsv);
 
 
 function saveProjects() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
 }
+
+function csvCell(value) {
+    const text = String(value == null ? "" : value);
+    if (/[",\r\n]/.test(text)) {
+        return '"' + text.replace(/"/g, '""') + '"';
+    }
+    return text;
+}
+
+function exportCsv() {
+    if (!currentProject) return;
+
+    const rows = [["Part", "Link", "Unit cost", "Qty", "Line total", "Currency"]];
+
+    currentProject.parts.forEach(function (part) {
+        rows.push([
+            part.name,
+            part.link,
+            part.cost.toFixed(2),
+            part.qty,
+            (part.cost * part.qty).toFixed(2),
+            currentProject.currency
+        ]);
+    });
+
+    const csv = rows.map(function (row) {
+        return row.map(csvCell).join(",");
+    }).join("\r\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const fileName = currentProject.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+    link.href = url;
+    link.download = fileName + ".csv";
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
 
 function startEdit(index) {
     const part = currentProject.parts[index];
