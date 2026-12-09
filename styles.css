@@ -502,7 +502,7 @@ tbody td.r {
         grid-column: 1 /-1 ;
     }
 } 
-
+.row-edit,
 .row-del {
     width: 26px;
     height: 26px;
@@ -516,7 +516,7 @@ tbody td.r {
     border-radius: 4px;
     cursor: pointer;
 }
-
+.row-edit:hover,
 .row-del:hover {
     color: var(--paper);
     background: var(--rust);
