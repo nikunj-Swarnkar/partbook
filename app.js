@@ -33,6 +33,7 @@ function createId() {
 
 let projects = loadProjects();
 let currentProject = null;
+let editingIndex = -1;
 const grid = document.getElementById("project-grid");
 
 function money(amount, currency) {
@@ -151,43 +152,85 @@ form.addEventListener("submit", function (event) {
 
     if (!partName || !isFinite(cost) || !isFinite(qty) || qty < 1) return;
 
-    currentProject.parts.push({
-        name: partName,
-        link: link,
-        cost: cost,
-        qty: qty
-    });
+    if(editingIndex >= 0) {
+        const part = currentProject.parts[editingIndex];
+        part.name = partName;
+        part.link = link;
+        part.cost = cost;
+        part.qty = qty;
+    } else {
+        currentProject.parts.push({
+            name: partName,
+            link: link,
+            cost: cost,
+            qty: qty
+        });
+    }
 
     saveProjects();
     renderParts(currentProject);
     renderProjects();
 
-    partForm.reset();
-    document.getElementById("part-qty").value = "1";
+    resetPartForm();
     document.getElementById("part-name").focus();
-
-});
+    });
 
 const partsBody = document.getElementById("parts-body");
 
-partsBody.addEventListener("click",function (event){
+partsBody.addEventListener("click" ,function (event) {
+    if (!currentProject) return;
+
+    const editButton = event.target.closest(".row-edit");
+    if (editButton) {
+        startEdit(Number(editButton.dataset.index));
+        return;
+    }
     const button = event.target.closest(".row-del");
-    if (!button || !currentProject) return;
+    if (!button) return;
+
     
     const index = Number(button.dataset.index);
     currentProject.parts.splice(index, 1);
+    if (editingIndex !== -1) resetPartForm();
 
     saveProjects();
     renderParts(currentProject);
     renderProjects();
 });
 
-
+document.getElementById("cancel-edit").addEventListener("click", function() {
+    resetPartForm();
+    document.getElementById("part-name").focus();
+});
 
 
 
 function saveProjects() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+}
+
+function startEdit(index) {
+    const part = currentProject.parts[index];
+    if (!part) return ;
+
+    editingIndex = index;
+    document.getElementById("part-name").value = part.name;
+    document.getElementById("part-link").value = part.link || "";
+    document.getElementById("part-cost").value = part.cost;
+    document.getElementById("part-qty").value = part.qty;
+    document.getElementById("part-submit").textContent = "Save changes";
+    document.getElementById("cancel-edit").hidden = false;
+    document.querySelector(".part-form").scrollIntoView({block: "center"});
+    document.getElementById("part-name").focus();
+
+}
+
+function resetPartForm() {
+    editingIndex = -1;
+    partForm.reset();
+    document.getElementById("part-qty").value = "1";
+    document.getElementById("part-submit").textContent = "Add part";
+    document.getElementById("cancel-edit").hidden = true;
 }
 
 function renderParts(project) {
@@ -203,7 +246,10 @@ function renderParts(project) {
                     <td class="r">${money(part.cost, project.currency)}</td>
                     <td class="r">${part.qty}</td>
                     <td class="r">${money(part.cost * part.qty, project.currency)}</td>
-                    <td class="r"><button class="row-del" type="button" data-index="${index}" title="Delete part">&times;</button></td>
+                    <td class="r row-actions">
+                        <button class="row-edit" type="button" data-index="${index}" title="Edit part">&#9998;</button>
+                        <button class="row-del" type="button" data-index="${index}" title="Delete part">&times;</button>
+                </td>
                 </tr>
             `;
         }).join("");
@@ -232,6 +278,7 @@ function renderRoute() {
         return;
     }
     currentProject = project;
+    if (editingIndex !== -1) resetPartForm();
     document.getElementById("project-title").textContent = project.name;
     document.getElementById("project-note").textContent = project.note || "No description yet.";
     renderParts(project);

@@ -522,3 +522,9 @@ tbody td.r {
     background: var(--rust);
     border-color: var(--rust);
 }
+
+.row-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+}
